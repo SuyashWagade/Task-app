@@ -1,7 +1,7 @@
 import api from './api';
 
-export const getProjects = () => api.get('/api/projects').then(r => r.data);
-export const getProject = (id) => api.get(`/api/projects/${id}`).then(r => r.data);
-export const createProject = (data) => api.post('/api/projects', data).then(r => r.data);
-export const updateProject = (id, data) => api.put(`/api/projects/${id}`, data).then(r => r.data);
-export const deleteProject = (id) => api.delete(`/api/projects/${id}`);
+export const getProjects = () => api.get('/projects');
+export const getProject = (id) => api.get(`/projects/${id}`);
+export const createProject = (data) => api.post('/projects', data);
+export const updateProject = (id, data) => api.put(`/projects/${id}`, data);
+export const deleteProject = (id) => api.delete(`/projects/${id}`);

@@ -8,6 +8,7 @@ public record DashboardSummaryDto(
     int InReviewCount,
     int DoneCount,
     int OverdueCount,
+    int DueSoonCount,
     IEnumerable<ProjectSummaryDto> RecentProjects
 );
 

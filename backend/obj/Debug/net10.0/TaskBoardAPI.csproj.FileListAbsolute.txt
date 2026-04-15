@@ -120,3 +120,4 @@
 /home/suyash/Task-app/backend/obj/Debug/net10.0/TaskBoardAPI.pdb
 /home/suyash/Task-app/backend/obj/Debug/net10.0/TaskBoardAPI.genruntimeconfig.cache
 /home/suyash/Task-app/backend/obj/Debug/net10.0/ref/TaskBoardAPI.dll
+/home/suyash/Task-app/backend/obj/Debug/net10.0/TaskBoardAPI.sourcelink.json

@@ -1,24 +1,42 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 
-export function useApi(apiFn, { immediate = false } = {}) {
+/**
+ * useApi(apiFn, deps)
+ * Returns { data, loading, error, refetch }
+ * apiFn is called on mount and whenever deps change.
+ */
+export function useApi(apiFn, deps = []) {
     const [data, setData] = useState(null);
-    const [loading, setLoading] = useState(immediate);
+    const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const fnRef = useRef(apiFn);
 
-    const execute = useCallback(async (...args) => {
+    useEffect(() => {
+        fnRef.current = apiFn;
+    });
+
+    const execute = useCallback(async () => {
+        setLoading(true);
+        setError(null);
         try {
-            setLoading(true);
-            setError(null);
-            const result = await apiFn(...args);
+            const result = await fnRef.current();
             setData(result);
             return result;
         } catch (err) {
-            setError(err.response?.data?.error || err.message || 'Something went wrong');
+            setError(err.message || 'Something went wrong');
             throw err;
         } finally {
             setLoading(false);
         }
-    }, [apiFn]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, deps);
 
-    return { data, loading, error, execute };
+    useEffect(() => {
+        execute();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [execute]);
+
+    return { data, loading, error, refetch: execute };
 }
+
+export default useApi;

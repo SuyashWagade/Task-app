@@ -20,6 +20,7 @@ public class AppDbContext : DbContext
             entity.HasKey(p => p.Id);
             entity.Property(p => p.Name).IsRequired().HasMaxLength(200);
             entity.Property(p => p.Description).HasMaxLength(1000);
+            entity.HasIndex(p => p.CreatedAt);  // for sorting by recent
             entity.HasMany(p => p.Tasks)
                   .WithOne(t => t.Project)
                   .HasForeignKey(t => t.ProjectId)
@@ -33,6 +34,12 @@ public class AppDbContext : DbContext
             entity.Property(t => t.Description).HasMaxLength(2000);
             entity.Property(t => t.Priority).HasConversion<string>();
             entity.Property(t => t.Status).HasConversion<string>();
+            // Performance indexes
+            entity.HasIndex(t => t.ProjectId);
+            entity.HasIndex(t => t.Status);
+            entity.HasIndex(t => t.Priority);
+            entity.HasIndex(t => t.DueDate);
+            entity.HasIndex(t => t.CreatedAt);
             entity.HasMany(t => t.Comments)
                   .WithOne(c => c.TaskItem)
                   .HasForeignKey(c => c.TaskItemId)
@@ -44,6 +51,7 @@ public class AppDbContext : DbContext
             entity.HasKey(c => c.Id);
             entity.Property(c => c.Author).IsRequired().HasMaxLength(150);
             entity.Property(c => c.Body).IsRequired().HasMaxLength(2000);
+            entity.HasIndex(c => c.TaskItemId);  // for comment lookups by task
         });
     }
 }

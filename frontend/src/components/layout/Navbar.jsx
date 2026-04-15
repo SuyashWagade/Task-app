@@ -1,40 +1,78 @@
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
-const pageTitles = {
+const PAGE_TITLES = {
     '/': 'Dashboard',
     '/projects': 'Projects',
+    '/tasks': 'All Tasks',
 };
 
-function getTitle(pathname) {
-    if (pageTitles[pathname]) return pageTitles[pathname];
-    if (pathname.includes('/tasks/')) return 'Task Detail';
-    if (pathname.includes('/tasks')) return 'Task Board';
-    return 'TaskBoard';
+function getBreadcrumb(pathname) {
+    if (PAGE_TITLES[pathname]) return [PAGE_TITLES[pathname]];
+    if (pathname.match(/\/projects\/\d+\/tasks/)) return ['Projects', 'Task Board'];
+    if (pathname.match(/\/tasks\/\d+/)) return ['Tasks', 'Task Detail'];
+    return ['TaskBoard'];
 }
 
 export default function Navbar() {
     const { pathname } = useLocation();
-    const title = getTitle(pathname);
+    const navigate = useNavigate();
+    const crumbs = getBreadcrumb(pathname);
 
     return (
-        <header className="h-14 bg-white border-b border-gray-200 flex items-center justify-between px-6 sticky top-0 z-30 shadow-sm">
-            <div className="flex items-center gap-3">
-                <h1 className="text-base font-semibold text-gray-800">{title}</h1>
-            </div>
-            <div className="flex items-center gap-3">
-                <div className="relative">
-                    <input type="text" placeholder="Search..."
-                        className="text-sm bg-gray-50 border border-gray-200 rounded-lg pl-9 pr-4 py-1.5 w-48 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 transition-all" />
-                    <svg className="w-4 h-4 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        <header style={{
+            height: 56, background: '#fff', borderBottom: '1px solid #DFE1E6',
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            padding: '0 24px', position: 'sticky', top: 0, zIndex: 30, flexShrink: 0,
+        }}>
+            {/* Breadcrumb */}
+            <nav style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                {crumbs.map((crumb, i) => (
+                    <span key={i} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        {i > 0 && <span style={{ color: '#B3BAC5', fontSize: 14 }}>›</span>}
+                        <span style={{
+                            fontSize: 14,
+                            fontWeight: i === crumbs.length - 1 ? 600 : 400,
+                            color: i === crumbs.length - 1 ? '#172B4D' : '#5E6C84',
+                            cursor: i < crumbs.length - 1 ? 'pointer' : 'default',
+                        }}
+                            onClick={() => {
+                                if (i === 0 && crumbs.length > 1) navigate('/projects');
+                            }}
+                        >{crumb}</span>
+                    </span>
+                ))}
+            </nav>
+
+            {/* Right side */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                {/* Search */}
+                <div style={{ position: 'relative' }}>
+                    <svg style={{ position: 'absolute', left: 9, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+                        width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8993A4" strokeWidth="2">
+                        <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
                     </svg>
+                    <input
+                        type="text" placeholder="Search tasks..."
+                        style={{
+                            padding: '6px 12px 6px 30px', border: '1px solid #DFE1E6',
+                            borderRadius: 20, fontSize: 13, background: '#F4F5F7',
+                            outline: 'none', width: 180, color: '#172B4D',
+                            transition: 'border-color 0.15s, background 0.15s',
+                        }}
+                        onFocus={e => { e.target.style.borderColor = '#0052CC'; e.target.style.background = '#fff'; }}
+                        onBlur={e => { e.target.style.borderColor = '#DFE1E6'; e.target.style.background = '#F4F5F7'; }}
+                    />
                 </div>
-                <button className="relative p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                    </svg>
-                </button>
-                <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-semibold text-sm">A</div>
+
+                {/* Avatar */}
+                <div style={{
+                    width: 32, height: 32, borderRadius: '50%',
+                    background: 'linear-gradient(135deg, #0052CC, #0747A6)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    color: '#fff', fontSize: 13, fontWeight: 700,
+                    boxShadow: '0 2px 6px rgba(0,82,204,0.35)',
+                    cursor: 'pointer',
+                }}>A</div>
             </div>
         </header>
     );

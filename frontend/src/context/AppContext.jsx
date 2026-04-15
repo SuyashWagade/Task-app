@@ -1,31 +1,51 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useCallback } from 'react';
 
 const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
-    const [projects, setProjects] = useState([]);
-    const [notification, setNotification] = useState(null);
+    const [notifications, setNotifications] = useState([]);
+    const [selectedProject, setSelectedProject] = useState(null);
 
-    const showNotification = (message, type = 'success') => {
-        setNotification({ message, type });
-        setTimeout(() => setNotification(null), 3500);
-    };
+    const addNotification = useCallback((message, type = 'success') => {
+        const id = Date.now();
+        setNotifications(prev => [...prev, { id, message, type }]);
+        setTimeout(() => {
+            setNotifications(prev => prev.filter(n => n.id !== id));
+        }, 3000);
+    }, []);
+
+    // backward-compat alias
+    const showNotification = addNotification;
 
     return (
-        <AppContext.Provider value={{ projects, setProjects, notification, showNotification }}>
+        <AppContext.Provider value={{ notifications, selectedProject, setSelectedProject, addNotification, showNotification }}>
             {children}
-            {notification && (
-                <div className={`fixed bottom-6 right-6 z-50 px-5 py-3 rounded-xl shadow-lg text-white text-sm font-medium transition-all
-          ${notification.type === 'error' ? 'bg-red-500' : 'bg-emerald-500'}`}>
-                    {notification.message}
-                </div>
-            )}
+            {/* Toast notifications */}
+            <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 9999, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {notifications.map(n => (
+                    <div key={n.id} style={{
+                        padding: '10px 18px',
+                        borderRadius: 6,
+                        background: n.type === 'error' ? '#DE350B' : '#00875A',
+                        color: '#fff',
+                        fontSize: 14,
+                        fontWeight: 500,
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                        animation: 'slideIn 0.2s ease',
+                    }}>
+                        {n.message}
+                    </div>
+                ))}
+            </div>
         </AppContext.Provider>
     );
 }
 
-export const useApp = () => {
+export const useAppContext = () => {
     const ctx = useContext(AppContext);
-    if (!ctx) throw new Error('useApp must be used within AppProvider');
+    if (!ctx) throw new Error('useAppContext must be used within AppProvider');
     return ctx;
 };
+
+// backward-compat alias
+export const useApp = useAppContext;

@@ -14,6 +14,7 @@ export default function App() {
           <Route path="/" element={<Layout />}>
             <Route index element={<Dashboard />} />
             <Route path="projects" element={<ProjectList />} />
+            <Route path="projects/:projectId" element={<Navigate to="projects/:projectId/tasks" replace />} />
             <Route path="projects/:projectId/tasks" element={<TaskBoard />} />
             <Route path="tasks" element={<TaskBoard />} />
             <Route path="tasks/:taskId" element={<TaskDetail />} />
